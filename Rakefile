@@ -19,8 +19,6 @@ namespace :dev do
     [
       'README.md',
       'lib/**/*.rb',
-      'test/**/*',
-      'Rakefile',
       'CHANGELOG.md',
       'LICENSE',
       'VERSION',
