@@ -2,7 +2,7 @@
 
 begin
   require 'simplecov'
-  SimpleCov.start { add_filter '/test/' }
+  SimpleCov.start { skip '/test/' }
 rescue LoadError
   warn "Gem 'simplecov' not installed, not generating coverage report"
 end
