@@ -3,6 +3,8 @@
 ### Fixed
 
 * Geom2D::Segment#intersect to work for collinear vertical segments
+* Geom2D::Algorithms::PolygonOperation#divide_segment to guard against rounding
+  errors
 
 
 ## 0.4.1 - 2023-07-31

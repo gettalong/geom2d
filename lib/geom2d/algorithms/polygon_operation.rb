@@ -360,6 +360,10 @@ module Geom2D
       def divide_segment(event, point)
         right = SweepEvent.new(false, point, event.polygon_type, event)
         left = SweepEvent.new(true, point, event.polygon_type, event.other_event)
+        if left.process_after?(event.other_event) # handle rounding error
+          event.other_event.left = true
+          left.left = false
+        end
         event.other_event.other_event = left
         event.other_event = right
         @event_queue.push(left).push(right)
