@@ -120,10 +120,18 @@ module Geom2D
       cross = (d0x * d1y - d1x * d0y).to_f # cross product of direction vectors
 
       if cross.abs > Utils.precision # segments are not parallel
+        # Allow the intersection point to lie slightly outside the segments so that touching
+        # segments are found despite rounding errors.
+        precision = Utils.precision
         s = (ex * d1y - d1x * ey) / cross
-        return nil if s < 0 || s > 1
+        if s < 0.0 || s > 1.0
+          return nil if (s < 0.0 ? -s : s - 1.0) * Math.hypot(d0x, d0y) > precision
+          s = (s < 0.0 ? 0.0 : 1.0)
+        end
         t = (ex * d0y - d0x * ey) / cross
-        return nil if t < 0 || t > 1
+        if t < 0.0 || t > 1.0
+          return nil if (t < 0.0 ? -t : t - 1.0) * Math.hypot(d1x, d1y) > precision
+        end
 
         result = p0 + Point.new(s * d0x, s * d0y)
         return case result

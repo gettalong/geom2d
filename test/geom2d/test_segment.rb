@@ -147,6 +147,20 @@ describe Geom2D::Segment do
         line2 = Geom2D::Segment([5, 5], [5, -5])
         check_intersection([5, 0], line1, line2)
       end
+
+      it "returns one point for touching lines despite rounding errors" do
+        line1 = Geom2D::Segment([0, 5], [5, 5])
+        line2 = Geom2D::Segment([5.00000000001, 10], [5.00000000001, 0])
+        check_intersection([5, 5], line1, line2)
+      end
+
+      it "uses the precision as maximum distance between a line and the intersection point" do
+        line1 = Geom2D::Segment([0, 0], [0, 1])
+        line2 = Geom2D::Segment([-1e-11, 0.5], [-1000, 0.5])
+        check_intersection([0, 0.5], line1, line2)
+        line2 = Geom2D::Segment([-5e-8, 0.5], [-1000, 0.5])
+        check_intersection(nil, line1, line2)
+      end
     end
 
     describe "parallel lines" do

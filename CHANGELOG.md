@@ -3,6 +3,8 @@
 ### Fixed
 
 * Geom2D::Segment#intersect to work for collinear vertical segments
+* Geom2D::Segment#intersect to work for touching segments despite rounding
+  errors
 * Geom2D::Algorithms::PolygonOperation#divide_segment to guard against rounding
   errors
 
