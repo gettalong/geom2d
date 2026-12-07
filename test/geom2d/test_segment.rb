@@ -101,7 +101,7 @@ describe Geom2D::Segment do
   describe "intersect" do
     def assert_intersection(expected, result)
       case expected
-      when nil then assert_nil(expected)
+      when nil then assert_nil(result)
       when Array, Geom2D::Point then assert_equal(expected, result)
       else
         assert_equal(expected.min, result.start_point)
