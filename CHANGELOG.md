@@ -1,3 +1,10 @@
+## Unreleased
+
+### Fixed
+
+* Geom2D::Segment#intersect to work for collinear vertical segments
+
+
 ## 0.4.1 - 2023-07-31
 
 ### Added

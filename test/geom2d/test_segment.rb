@@ -197,6 +197,17 @@ describe Geom2D::Segment do
         result = Geom2D::Segment([5, 0], [10, 0])
         check_intersection(result, line1, line2)
       end
+
+      it "works for vertical collinear lines" do
+        check_intersection(nil, Geom2D::Segment([0, 0], [0, 1]),
+                           Geom2D::Segment([0, 5], [0, 6]))
+        check_intersection([0, 10], Geom2D::Segment([0, 0], [0, 10]),
+                           Geom2D::Segment([0, 10], [0, 15]))
+        check_intersection(Geom2D::Segment([0, 5], [0, 10]), Geom2D::Segment([0, 0], [0, 10]),
+                           Geom2D::Segment([0, 5], [0, 15]))
+        check_intersection(Geom2D::Segment([0, 5], [0, 8]), Geom2D::Segment([0, 0], [0, 10]),
+                           Geom2D::Segment([0, 5], [0, 8]))
+      end
     end
   end
 

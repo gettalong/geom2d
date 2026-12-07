@@ -140,19 +140,19 @@ module Geom2D
       e0 = end_point
       e1 = segment.end_point
 
-      # sort segment points by x-value
-      p0, e0 = e0, p0 if float_compare(p0.x, e0.x) > 0
-      p1, e1 = e1, p1 if float_compare(p1.x, e1.x) > 0
-      if float_compare(p0.x, p1.x) > 0
+      # sort segment points by x-value, using the y-value for vertical segments
+      p0, e0 = e0, p0 if point_compare(p0, e0) > 0
+      p1, e1 = e1, p1 if point_compare(p1, e1) > 0
+      if point_compare(p0, p1) > 0
         _p0, p1, e0, e1 = p1, p0, e1, e0
       end
 
       # p0 before or equal to p1
-      if float_compare(e0.x, p1.x) < 0     # e0 before p1
+      if (cmp = point_compare(e0, p1)) < 0 # e0 before p1
         nil                                # no common point
-      elsif float_compare(e1.x, e0.x) <= 0 # e1 before or equal to e0
+      elsif point_compare(e1, e0) <= 0     # e1 before or equal to e0
         self.class.new(p1, e1)             # p1-e1 inside p0-e0
-      elsif float_compare(p1.x, e0.x) == 0 # common endpoint p1=e0
+      elsif cmp == 0                       # common endpoint p1=e0
         p1
       else
         self.class.new(p1, e0)             # s1 overlaps end of s0
@@ -201,6 +201,14 @@ module Geom2D
       "Segment[#{start_point}-#{end_point}]"
     end
     alias to_s inspect
+
+    private
+
+    # Compares the points +a+ and +b+ first by x- and then by y-coordinate.
+    def point_compare(a, b)
+      cmp = float_compare(a.x, b.x)
+      cmp == 0 ? float_compare(a.y, b.y) : cmp
+    end
 
   end
 
