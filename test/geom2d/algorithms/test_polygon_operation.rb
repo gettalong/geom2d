@@ -226,4 +226,40 @@ describe Geom2D::Algorithms::PolygonOperation do
       assert_op(result, :intersection)
     end
   end
+
+  #                          + (9,9)
+  #                         /|
+  #                        / |
+  #                       /  |
+  #                      / Q |
+  #                     /..--+ (9,7)
+  #              ..--''X     |
+  #        ..--''     /   _./
+  #  ..--''   P      / _.' /
+  # +---------------+-'---+
+  # (0,5)          (5,5) (7,5)
+  #
+  # Q's vertex (5, 5) lies on the bottom edge of P and both edges of Q starting there go up
+  describe "segment starting on another segment" do
+    before do
+      @ps = Geom2D::PolygonSet(Geom2D::Polygon([0, 5], [7, 5], [9, 7]))
+      @qs = Geom2D::PolygonSet(Geom2D::Polygon([9, 9], [5, 5], [9, 7]))
+      @x = 45.0 / 7 # intersection point of P's edge (0, 5)-(9, 7) and Q's edge (5, 5)-(9, 9)
+    end
+
+    it "union" do
+      result = Geom2D::Polygon([0, 5], [7, 5], [9, 7], [9, 9], [@x, @x])
+      assert_op(result, :union)
+    end
+
+    it "intersection" do
+      result = Geom2D::Polygon([5, 5], [9, 7], [@x, @x])
+      assert_op(result, :intersection)
+    end
+
+    it "difference" do
+      result = Geom2D::Polygon([0, 5], [7, 5], [9, 7], [5, 5], [@x, @x])
+      assert_op(result, :difference)
+    end
+  end
 end

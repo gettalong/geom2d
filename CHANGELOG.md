@@ -7,6 +7,8 @@
   errors
 * Geom2D::Algorithms::PolygonOperation#divide_segment to guard against rounding
   errors
+* Geom2D::Algorithms::PolygonOperation::SweepEvent#segment_below? to work in
+  case a segment starts on another segment
 
 
 ## 0.4.1 - 2023-07-31

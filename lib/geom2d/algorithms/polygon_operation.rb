@@ -127,7 +127,14 @@ module Geom2D
             elsif float_compare(point.x, event.point.x) == 0
               float_compare(point.y, event.point.y) < 0
             elsif process_after?(event)
-              event.above?(point)
+              # if the left endpoint lies on the other segment, the right endpoint decides
+              if Algorithms.ccw(event.point, event.other_event.point, point) == 0
+                event.above?(other_event.point)
+              else
+                event.above?(point)
+              end
+            elsif Algorithms.ccw(point, other_event.point, event.point) == 0
+              below?(event.other_event.point)
             else
               below?(event.point)
             end
