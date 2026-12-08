@@ -74,7 +74,7 @@ module Geom2D
           @edge_type = :normal
         end
 
-        # Returns +true+ if this event's line #segment is below the point +p+.
+        # Returns +true+ if this event's line segment is below the point +p+.
         def below?(p)
           if left
             Algorithms.ccw(@point, @other_event.point, p) > 0
@@ -83,7 +83,7 @@ module Geom2D
           end
         end
 
-        # Returns +true+ if this event's line #segment is above the point +p+.
+        # Returns +true+ if this event's line segment is above the point +p+.
         def above?(point)
           !below?(point)
         end
@@ -165,11 +165,6 @@ module Geom2D
           when :non_contributing
             false
           end
-        end
-
-        # Returns this event's line segment (point, other_event.point).
-        def segment
-          Geom2D::Segment(point, other_event.point)
         end
 
       end
@@ -309,7 +304,8 @@ module Geom2D
       # intersections, 1 for intersection in one point, 2 if the segments are equal or have the same
       # left endpoint, and 3 for all other cases.
       def possible_intersection(ev1, ev2)
-        result = ev1.segment.intersect(ev2.segment)
+        result = Segment.intersect(ev1.point, ev1.other_event.point,
+                                   ev2.point, ev2.other_event.point)
 
         result_is_point = result.kind_of?(Geom2D::Point)
         if result.nil? ||

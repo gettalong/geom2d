@@ -16,6 +16,73 @@ module Geom2D
   class Segment
 
     include Utils
+    extend Utils
+
+    # Returns the intersection of the segment from +p0+ to +e0+ with the segment from +p1+ to +e1+.
+    #
+    # See #intersect for details. This method is used to avoid creating segment objects when only
+    # the points are available.
+    def self.intersect(p0, e0, p1, e1)
+      d0x = e0.x - p0.x
+      d0y = e0.y - p0.y
+      d1x = e1.x - p1.x
+      d1y = e1.y - p1.y
+      ex = p1.x - p0.x
+      ey = p1.y - p0.y
+
+      cross = (d0x * d1y - d1x * d0y).to_f # cross product of direction vectors
+
+      precision = Utils.precision
+      if cross.abs > precision # segments are not parallel
+        # Allow the intersection point to lie slightly outside the segments so that touching
+        # segments are found despite rounding errors.
+        s = (ex * d1y - d1x * ey) / cross
+        if s < 0.0 || s > 1.0
+          return nil if (s < 0.0 ? -s : s - 1.0) * Math.hypot(d0x, d0y) > precision
+          s = (s < 0.0 ? 0.0 : 1.0)
+        end
+        t = (ex * d0y - d0x * ey) / cross
+        if t < 0.0 || t > 1.0
+          return nil if (t < 0.0 ? -t : t - 1.0) * Math.hypot(d1x, d1y) > precision
+        end
+
+        result = Point.new(p0.x + s * d0x, p0.y + s * d0y)
+        return case result
+               when p0 then p0
+               when e0 then e0
+               when p1 then p1
+               when e1 then e1
+               else result
+               end
+      end
+
+      return nil if (ex * d0y - d0x * ey).abs > precision # non-intersecting parallel segment lines
+
+      # sort segment points by x-value, using the y-value for vertical segments
+      p0, e0 = e0, p0 if point_compare(p0, e0) > 0
+      p1, e1 = e1, p1 if point_compare(p1, e1) > 0
+      if point_compare(p0, p1) > 0
+        _p0, p1, e0, e1 = p1, p0, e1, e0
+      end
+
+      # p0 before or equal to p1
+      if (cmp = point_compare(e0, p1)) < 0 # e0 before p1
+        nil                                # no common point
+      elsif point_compare(e1, e0) <= 0     # e1 before or equal to e0
+        new(p1, e1)                        # p1-e1 inside p0-e0
+      elsif cmp == 0                       # common endpoint p1=e0
+        p1
+      else
+        new(p1, e0)                        # s1 overlaps end of s0
+      end
+    end
+
+    # Compares the points +a+ and +b+ first by x- and then by y-coordinate.
+    def self.point_compare(a, b)
+      cmp = float_compare(a.x, b.x)
+      cmp == 0 ? float_compare(a.y, b.y) : cmp
+    end
+    private_class_method :point_compare
 
     # The start point of the segment.
     attr_reader :start_point
@@ -108,63 +175,7 @@ module Geom2D
     # Geom2D::Point:: Exactly one point
     # Geom2D::Segment:: The segment overlapping both other segments.
     def intersect(segment)
-      p0 = start_point
-      p1 = segment.start_point
-      d0x = end_point.x - start_point.x
-      d0y = end_point.y - start_point.y
-      d1x = segment.end_point.x - segment.start_point.x
-      d1y = segment.end_point.y - segment.start_point.y
-      ex = p1.x - p0.x
-      ey = p1.y - p0.y
-
-      cross = (d0x * d1y - d1x * d0y).to_f # cross product of direction vectors
-
-      if cross.abs > Utils.precision # segments are not parallel
-        # Allow the intersection point to lie slightly outside the segments so that touching
-        # segments are found despite rounding errors.
-        precision = Utils.precision
-        s = (ex * d1y - d1x * ey) / cross
-        if s < 0.0 || s > 1.0
-          return nil if (s < 0.0 ? -s : s - 1.0) * Math.hypot(d0x, d0y) > precision
-          s = (s < 0.0 ? 0.0 : 1.0)
-        end
-        t = (ex * d0y - d0x * ey) / cross
-        if t < 0.0 || t > 1.0
-          return nil if (t < 0.0 ? -t : t - 1.0) * Math.hypot(d1x, d1y) > precision
-        end
-
-        result = p0 + Point.new(s * d0x, s * d0y)
-        return case result
-               when start_point then start_point
-               when end_point then end_point
-               when segment.start_point then segment.start_point
-               when segment.end_point then segment.end_point
-               else result
-               end
-      end
-
-      return nil if (ex * d0y - d0x * ey).abs > Utils.precision # non-intersecting parallel segment lines
-
-      e0 = end_point
-      e1 = segment.end_point
-
-      # sort segment points by x-value, using the y-value for vertical segments
-      p0, e0 = e0, p0 if point_compare(p0, e0) > 0
-      p1, e1 = e1, p1 if point_compare(p1, e1) > 0
-      if point_compare(p0, p1) > 0
-        _p0, p1, e0, e1 = p1, p0, e1, e0
-      end
-
-      # p0 before or equal to p1
-      if (cmp = point_compare(e0, p1)) < 0 # e0 before p1
-        nil                                # no common point
-      elsif point_compare(e1, e0) <= 0     # e1 before or equal to e0
-        self.class.new(p1, e1)             # p1-e1 inside p0-e0
-      elsif cmp == 0                       # common endpoint p1=e0
-        p1
-      else
-        self.class.new(p1, e0)             # s1 overlaps end of s0
-      end
+      self.class.intersect(start_point, end_point, segment.start_point, segment.end_point)
     end
 
     # Returns self.
@@ -209,14 +220,6 @@ module Geom2D
       "Segment[#{start_point}-#{end_point}]"
     end
     alias to_s inspect
-
-    private
-
-    # Compares the points +a+ and +b+ first by x- and then by y-coordinate.
-    def point_compare(a, b)
-      cmp = float_compare(a.x, b.x)
-      cmp == 0 ? float_compare(a.y, b.y) : cmp
-    end
 
   end
 
