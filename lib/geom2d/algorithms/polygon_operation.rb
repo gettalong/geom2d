@@ -191,7 +191,8 @@ module Geom2D
         @operation = operation
 
         @result = PolygonSet.new
-        @event_queue = Utils::SortedList.new {|a, b| a.process_after?(b) }
+        # Sorted array of events, the next event to process is the last one, see #enqueue
+        @event_queue = []
         # @sweep_line should really be a sorted data structure with O(log(n)) for insert/search!
         @sweep_line = Utils::SortedList.new {|a, b| a.segment_below?(b) }
         @sorted_events = []
@@ -275,7 +276,8 @@ module Geom2D
         e1 = SweepEvent.new(start_point_is_left, segment.start_point, polygon_type)
         e2 = SweepEvent.new(!start_point_is_left, segment.end_point, polygon_type, e1)
         e1.other_event = e2
-        @event_queue.push(e1).push(e2)
+        enqueue(e1)
+        enqueue(e2)
       end
 
       # Computes the fields of the sweep event, using information from the previous event.
@@ -362,6 +364,12 @@ module Geom2D
         end
       end
 
+      # Inserts the event into the event queue so that the next event to process is the last one.
+      def enqueue(event)
+        index = @event_queue.bsearch_index {|el| event.process_after?(el) } || @event_queue.size
+        @event_queue.insert(index, event)
+      end
+
       # Divides the event's segment at the given point (which has to be inside the segment) and adds
       # the resulting events to the event queue.
       def divide_segment(event, point)
@@ -373,7 +381,8 @@ module Geom2D
         end
         event.other_event.other_event = left
         event.other_event = right
-        @event_queue.push(left).push(right)
+        enqueue(left)
+        enqueue(right)
       end
 
       # Connects the edges of the segments that are in the result.
