@@ -64,7 +64,7 @@ module Geom2D
       return to_enum(__method__) unless block_given?
       return unless @vertices.size > 1
 
-      @vertices.each_cons(2) {|v1, v2| yield(Geom2D::Segment.new(v1, v2)) }
+      1.upto(@vertices.size - 1) {|i| yield(Geom2D::Segment.new(@vertices[i - 1], @vertices[i])) }
       yield(Geom2D::Segment.new(@vertices[-1], @vertices[0]))
     end
 
